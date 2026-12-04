@@ -1,0 +1,90 @@
+@font-face {
+  font-family: "HelvetiHand";
+  src: url("../assets/font/HelvetiHand.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root { color-scheme: dark; font-family: "HelvetiHand", sans-serif; background: #000; color: #f7f7f7; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: transparent; padding: 0; cursor: pointer; }
+.screen { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #000; color: #f5f5f5; }
+
+/* Menu: the title, arrow, and touch target stay in place while the drawing turns. */
+.menu-screen { user-select: none; }
+.menu-link { position: absolute; top: 28.9%; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: clamp(26px, 5.8vw, 42px); line-height: 1; }
+.menu-arrow { position: absolute; z-index: 2; top: 36.8%; left: 50%; width: clamp(22px, 6.4vw, 36px); height: auto; transform: translateX(-50%); }
+.spiral-touch { position: absolute; z-index: 1; top: 41.1%; left: 50%; width: min(44vw, 31vh, 305px); aspect-ratio: 2630 / 2441; transform: translateX(-50%); touch-action: none; cursor: grab; }
+.spiral-touch:active { cursor: grabbing; }
+.spiral-art { display: block; width: 100%; height: 100%; object-fit: contain; will-change: transform; pointer-events: none; }
+
+/* The game uses the same single, fixed portrait canvas on phones and desktop. */
+.intro-copy { position: absolute; left: 50%; top: 25.7%; width: 86%; transform: translateX(-50%); text-align: center; font-size: clamp(14px, 2.65vh, 21px); line-height: 1.22; }
+.yes-choice, .dom-choice { position: absolute; left: 50%; transform: translateX(-50%); font-size: clamp(13px, 2.2vh, 18px); }
+.yes-choice { top: 53.5%; }
+.dom-choice { top: 59.2%; }
+.scare-screen { display: flex; flex-direction: column; align-items: center; padding-top: 26%; gap: 5%; font-size: clamp(14px, 2.6vh, 21px); cursor: pointer; }
+.scare-screen img { width: min(72vw, 43vh); height: 49vh; object-fit: cover; object-position: center; }
+
+.phase-number { position: absolute; top: 5.3%; left: 0; width: 100%; text-align: center; font-size: clamp(14px, 2.6vh, 21px); }
+.clue, .phase-three-copy, .quotes-clue, .morse-clue { position: absolute; width: 100%; left: 0; text-align: center; font-size: clamp(12px, 2.2vh, 18px); line-height: 1.28; }
+.phase-art { position: absolute; object-fit: contain; }
+.bandana { top: 18.6%; left: 50%; width: min(35vw, 26vh); height: min(20vh, 35vw); transform: translateX(-50%); }
+.tutorial-clue { top: 38.1%; }
+.sequence-clue { top: 31%; }
+.music-button { position: absolute; top: 15.5%; left: 50%; width: min(17vw, 13vh); height: min(14vh, 18vw); transform: translateX(-50%); }
+.music-button img { width: 100%; height: 100%; object-fit: contain; }
+.phone-clue { top: 37.8%; }
+.phase-three-copy { top: 16.7%; font-size: clamp(11px, 1.95vh, 16px); line-height: 1.26; }
+.phase-three-copy > div { margin: 0 0 2.2vh; }
+.coordinates { display: block; margin: 2.1vh auto 0; font: inherit; line-height: 1.3; }
+.coordinates span { display: block; font-size: .8em; }
+.qr-box { position: absolute; top: 20.3%; left: 50%; width: min(29vw, 21vh); aspect-ratio: 1; transform: translateX(-50%); border: 1px solid rgba(255,255,255,.35); }
+.qr-box > svg { display: block; width: 100%; height: 100%; padding: 6px; }
+.qr-hitarea { position: absolute; inset: 0; width: 100%; height: 100%; }
+.qr-clue { top: 43.8%; }
+.group-art { top: 17.2%; left: 50%; width: min(78vw, 54vh); height: min(31vh, 70vw); transform: translateX(-50%); }
+.group-clue { top: 48.1%; }
+.quotes-clue { top: 18.2%; font-size: clamp(11px, 1.9vh, 15px); line-height: 1.28; }
+.quotes-clue > div + div { margin-top: 3.1vh; }
+.quotes-clue span { font-size: .92em; }
+.morse-clue { top: 15.4%; line-height: 1.4; letter-spacing: .07em; }
+
+.answer-form, .password-form { position: absolute; top: 69.4%; left: 50%; width: min(72vw, 315px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.answer-form input, .password-form input { display: block; width: 100%; height: clamp(24px, 3.5vh, 34px); border: 0; border-bottom: 1px solid rgba(255,255,255,.9); border-radius: 0; outline: 0; background: transparent; padding: 0 5px 3px; text-align: center; font-size: clamp(15px, 2.4vh, 20px); }
+.answer-form input:focus, .password-form input:focus { border-bottom-color: #fff; }
+.answer-form button, .password-form button { margin-top: clamp(7px, 1.2vh, 12px); font-size: clamp(13px, 2.2vh, 18px); }
+.password-form { top: 45%; }
+.hint-button { position: absolute; z-index: 12; left: 5.2%; bottom: 6.2%; width: min(6vw, 32px); height: min(9.4vh, 62px); display: grid; place-items: center; }
+.hint-button img { width: 100%; height: 100%; object-fit: contain; }
+.hint-backdrop { position: absolute; z-index: 10; inset: 0; background: transparent; display: flex; align-items: flex-end; padding: 0 7% 7.2% 15%; cursor: pointer; }
+.hint-copy { padding: 0; text-align: left; font-size: clamp(12px, 2.15vh, 18px); line-height: 1.3; }
+.secret-screen .password-form { top: 42%; }
+
+.final-copy { position: absolute; top: 20.2%; left: 0; width: 100%; text-align: center; font-size: clamp(17px, 3.1vh, 25px); line-height: 1.4; }
+.final-face { position: absolute; top: 43.3%; left: 50%; width: min(62vw, 43vh); height: 38vh; transform: translateX(-50%); object-fit: contain; }
+.final-return { position: absolute; bottom: 4.3%; left: 50%; width: clamp(11px, 2.8vw, 20px); aspect-ratio: 1; transform: translateX(-50%); border: 2px solid #f5f5f5; border-radius: 50%; }
+
+.gallery-screen { display: flex; align-items: center; justify-content: center; }
+.gallery-carousel { position: absolute; inset: 12% 0 12%; }
+.back { position: absolute; z-index: 20; top: max(16px, env(safe-area-inset-top)); right: 6%; width: 36px; height: 36px; font-family: sans-serif; font-size: 28px; line-height: 1; }
+.flex-carousel { color: #f5f5f5; }
+
+@media (orientation: landscape) {
+  .screen { height: 100dvh; }
+  .menu-link { top: 19%; }
+  .menu-arrow { top: 29%; }
+  .spiral-touch { top: 36%; width: min(31vh, 39vw, 305px); }
+  .answer-form { top: 65%; }
+  .phase-three-copy { top: 8%; }
+  .final-face { height: 39vh; top: 39%; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .phase-three-copy { top: 14%; }
+  .quotes-clue { top: 15%; }
+  .morse-clue { top: 12%; }
+  .answer-form { top: 68%; }
+  .final-face { height: 34vh; top: 44%; }
+}
