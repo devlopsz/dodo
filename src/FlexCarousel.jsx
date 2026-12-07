@@ -149,7 +149,6 @@ void main() {
   float cardAspect = uSize.x / uSize.y;
   float imageAspect = uImage.x / max(uImage.y, 1.0);
   vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
   vec2 uv = vec2(local.x, 1.0 - local.y);
   uv = (uv - 0.5) * scale + 0.5;
   uv.x += uShift * (1.0 - scale.x) * 0.5;
@@ -457,7 +456,7 @@ const FlexCarousel = ({
       samples: []
     };
     const introState = { kind: 'none', t: 0, running: false, done: false, readyAt: 0 };
-    const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
+    const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0, zoom: 1 };
     let instances = [];
 
     const loadSlot = (item, index) => {
@@ -610,6 +609,7 @@ const FlexCarousel = ({
     const openFocus = index => {
       focus.index = index;
       focus.pending = -1;
+      focus.zoom = 1;
       focus.target = 1;
       setFocusOpen(true);
       dirty = true;
@@ -845,7 +845,8 @@ const FlexCarousel = ({
       const focusAmount = clamp01(focus.t);
       const focusEase = easeInOut(focusAmount);
       const focusW = focus.index >= 0 && focus.index < n ? m.widths[focus.index] : m.cardH;
-      const focusScale = Math.max(1, Math.min(1.3, (height * 0.84) / m.cardH, (width * 0.92) / focusW));
+      const fitFocusScale = Math.max(1, Math.min((height * 0.92) / m.cardH, (width * 0.92) / focusW));
+      const focusScale = Math.min(4, fitFocusScale * focus.zoom);
       const nextLift = 1 + (focusScale - 1) * focusEase;
       if (Math.abs(nextLift - lift) > 0.0005) {
         lift = nextLift;
@@ -1125,7 +1126,15 @@ const FlexCarousel = ({
 
     const onWheel = e => {
       const s = settingsRef.current;
-      if (!s || e.ctrlKey) return;
+      if (!s) return;
+      if (focus.target > 0) {
+        e.preventDefault();
+        focus.zoom = Math.max(1, Math.min(4, focus.zoom * Math.exp(-e.deltaY * 0.0015)));
+        dirty = true;
+        start();
+        return;
+      }
+      if (e.ctrlKey) return;
       let dx = e.deltaX;
       let dy = e.deltaY;
       if (e.shiftKey && Math.abs(dx) < Math.abs(dy)) {
