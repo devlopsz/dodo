@@ -292,6 +292,98 @@ const FlexCarousel = ({
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
+  const [viewerTransform, setViewerTransform] = useState({ scale: 1, x: 0, y: 0 });
+  const viewerStageRef = useRef(null);
+  const viewerImageRef = useRef(null);
+  const viewerPointersRef = useRef(new Map());
+  const viewerGestureRef = useRef(null);
+
+  const resetViewer = () => {
+    setViewerTransform({ scale: 1, x: 0, y: 0 });
+    viewerPointersRef.current.clear();
+    viewerGestureRef.current = null;
+  };
+
+  const clampViewerOffset = (x, y, scale) => {
+    const stage = viewerStageRef.current;
+    if (!stage) return { x, y };
+    const image = viewerImageRef.current;
+    const fit = image?.naturalWidth && image?.naturalHeight
+      ? Math.min(stage.clientWidth / image.naturalWidth, stage.clientHeight / image.naturalHeight)
+      : 1;
+    const imageWidth = image?.naturalWidth ? image.naturalWidth * fit : stage.clientWidth;
+    const imageHeight = image?.naturalHeight ? image.naturalHeight * fit : stage.clientHeight;
+    const maxX = Math.max(0, (imageWidth * Math.max(1, scale) - stage.clientWidth) / 2);
+    const maxY = Math.max(0, (imageHeight * Math.max(1, scale) - stage.clientHeight) / 2);
+    return {
+      x: Math.min(maxX, Math.max(-maxX, x)),
+      y: Math.min(maxY, Math.max(-maxY, y))
+    };
+  };
+
+  const zoomViewer = factor => {
+    setViewerTransform(previous => {
+      const scale = Math.min(8, Math.max(1, previous.scale * factor));
+      const offset = clampViewerOffset(previous.x, previous.y, scale);
+      return { scale, ...offset };
+    });
+  };
+
+  const onViewerPointerDown = event => {
+    event.stopPropagation();
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const points = viewerPointersRef.current;
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (points.size >= 2) {
+      const [a, b] = Array.from(points.values());
+      viewerGestureRef.current = {
+        type: 'pinch',
+        distance: Math.hypot(a.x - b.x, a.y - b.y),
+        scale: viewerTransform.scale
+      };
+    } else {
+      viewerGestureRef.current = {
+        type: 'pan',
+        x: event.clientX,
+        y: event.clientY,
+        offsetX: viewerTransform.x,
+        offsetY: viewerTransform.y
+      };
+    }
+  };
+
+  const onViewerPointerMove = event => {
+    event.stopPropagation();
+    const points = viewerPointersRef.current;
+    if (!points.has(event.pointerId)) return;
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const gesture = viewerGestureRef.current;
+    if (!gesture) return;
+    if (gesture.type === 'pinch' && points.size >= 2) {
+      const [a, b] = Array.from(points.values());
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const scale = Math.min(8, Math.max(1, gesture.scale * distance / Math.max(gesture.distance, 1)));
+      const offset = clampViewerOffset(viewerTransform.x, viewerTransform.y, scale);
+      setViewerTransform({ scale, ...offset });
+    } else if (gesture.type === 'pan' && viewerTransform.scale > 1) {
+      const offset = clampViewerOffset(
+        gesture.offsetX + event.clientX - gesture.x,
+        gesture.offsetY + event.clientY - gesture.y,
+        viewerTransform.scale
+      );
+      setViewerTransform(previous => ({ ...previous, ...offset }));
+    }
+  };
+
+  const onViewerPointerUp = event => {
+    event.stopPropagation();
+    viewerPointersRef.current.delete(event.pointerId);
+    const remaining = Array.from(viewerPointersRef.current.values());
+    viewerGestureRef.current = remaining.length
+      ? { type: 'pan', x: remaining[0].x, y: remaining[0].y, offsetX: viewerTransform.x, offsetY: viewerTransform.y }
+      : null;
+  };
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = (value, key) => (value === undefined || value === null ? base[key] : value);
@@ -610,6 +702,7 @@ const FlexCarousel = ({
       focus.index = index;
       focus.pending = -1;
       focus.zoom = 1;
+      resetViewer();
       focus.target = 1;
       setFocusOpen(true);
       dirty = true;
@@ -621,6 +714,7 @@ const FlexCarousel = ({
       if (focus.target === 0) return false;
       focus.target = 0;
       setFocusOpen(false);
+      resetViewer();
       dirty = true;
       start();
       return true;
@@ -1003,7 +1097,10 @@ const FlexCarousel = ({
       return [e.clientX - rect.left, e.clientY - rect.top];
     };
 
+    const isViewerEvent = e => e.target instanceof Element && Boolean(e.target.closest('.gallery-viewer'));
+
     const onPointerDown = e => {
+      if (isViewerEvent(e)) return;
       if (e.button !== undefined && e.button > 0) return;
       skipIntro();
       const [x, y] = localPoint(e);
@@ -1027,6 +1124,7 @@ const FlexCarousel = ({
     };
 
     const onPointerMove = e => {
+      if (isViewerEvent(e)) return;
       const [x, y] = localPoint(e);
       pointer.x = x;
       pointer.y = y;
@@ -1067,6 +1165,7 @@ const FlexCarousel = ({
     };
 
     const onPointerUp = e => {
+      if (isViewerEvent(e)) return;
       if (!pointer.down || e.pointerId !== pointer.id) return;
       pointer.down = false;
       container.removeAttribute('data-dragging');
@@ -1113,7 +1212,8 @@ const FlexCarousel = ({
       start();
     };
 
-    const onPointerCancel = () => {
+    const onPointerCancel = e => {
+      if (isViewerEvent(e)) return;
       pointer.down = false;
       pointer.dragging = false;
       container.removeAttribute('data-dragging');
@@ -1125,6 +1225,7 @@ const FlexCarousel = ({
     };
 
     const onWheel = e => {
+      if (isViewerEvent(e)) return;
       const s = settingsRef.current;
       if (!s) return;
       if (focus.target > 0) {
@@ -1223,7 +1324,8 @@ const FlexCarousel = ({
         dirty = true;
         start();
       },
-      setItems
+      setItems,
+      closeFocus
     };
 
     resize();
@@ -1255,6 +1357,7 @@ const FlexCarousel = ({
 
   const current = list[active] || list[0];
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';
+  const closeViewer = () => engineRef.current?.closeFocus?.();
 
   return (
     <div
@@ -1282,6 +1385,33 @@ const FlexCarousel = ({
       <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">
         {`${label}, ${active + 1} of ${list.length}`}
       </div>
+      {focusOpen && current && (
+        <div className="gallery-viewer" role="dialog" aria-modal="true" aria-label={`Foto ampliada: ${label}`} onClick={event => { if (event.target === event.currentTarget) closeViewer(); }}>
+          <div className="gallery-viewer__stage" ref={viewerStageRef}>
+            <img
+              ref={viewerImageRef}
+              className="gallery-viewer__image"
+              src={current.src}
+              alt={current.alt || current.title || label}
+              draggable="false"
+              style={{ transform: `translate3d(${viewerTransform.x}px, ${viewerTransform.y}px, 0) scale(${viewerTransform.scale})` }}
+              onPointerDown={onViewerPointerDown}
+              onPointerMove={onViewerPointerMove}
+              onPointerUp={onViewerPointerUp}
+              onPointerCancel={onViewerPointerUp}
+              onDoubleClick={event => { event.stopPropagation(); zoomViewer(viewerTransform.scale === 1 ? 2 : 0.5); }}
+              onWheel={event => { event.preventDefault(); event.stopPropagation(); zoomViewer(Math.exp(-event.deltaY * 0.0015)); }}
+            />
+          </div>
+          <div className="gallery-viewer__toolbar" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+            <button type="button" aria-label="Diminuir zoom" onClick={event => { event.stopPropagation(); zoomViewer(0.8); }}>−</button>
+            <span>{Math.round(viewerTransform.scale * 100)}%</span>
+            <button type="button" aria-label="Aumentar zoom" onClick={event => { event.stopPropagation(); zoomViewer(1.25); }}>+</button>
+            <button type="button" className="gallery-viewer__close" aria-label="Fechar foto ampliada" onClick={event => { event.stopPropagation(); closeViewer(); }}>×</button>
+          </div>
+          <div className="gallery-viewer__hint" aria-hidden="true">pinça, role ou use +/− para ampliar · arraste para mover</div>
+        </div>
+      )}
     </div>
   );
 };

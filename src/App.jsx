@@ -163,7 +163,7 @@ export default function App() {
 
   if (route.page === 'galeria') return <main className="screen gallery-screen">
     <button className="back" aria-label="Voltar ao menu" onClick={() => go('menu')}>×</button>
-    <div className="gallery-carousel"><FlexCarousel items={PHOTOS} preset="liquid" intro="rise" cardHeight={0.33} gap={12} squeeze={0.2} focusOnClick captions fit="natural" radius={0} lensWidth={0.74} lensHeight={1.18} tilt={62} roundness={1} bend={0.34} reach={0.38} curl="twist" dispersion={0.45} liquid={0} followCursor={false} autoplay={false} interval={4} captureWheel /></div>
+    <div className="gallery-carousel"><FlexCarousel items={PHOTOS} preset="liquid" intro="rise" cardHeight={0.5} gap={12} squeeze={0.2} focusOnClick captions fit="natural" radius={0} lensWidth={0.74} lensHeight={1.18} tilt={62} roundness={1} bend={0.34} reach={0.38} curl="twist" dispersion={0.45} liquid={0} followCursor={false} autoplay={false} interval={4} captureWheel /></div>
   </main>;
 
   if (route.page === 'intro') return <main className="screen intro-screen">

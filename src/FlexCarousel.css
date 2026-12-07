@@ -110,6 +110,83 @@
   border: 0;
 }
 
+.gallery-viewer {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.98);
+  color: #f5f5f5;
+}
+
+.gallery-viewer__stage {
+  position: absolute;
+  inset: max(54px, calc(env(safe-area-inset-top) + 44px)) 4vw max(64px, calc(env(safe-area-inset-bottom) + 42px));
+  overflow: hidden;
+  touch-action: none;
+}
+
+.gallery-viewer__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+  transform-origin: center;
+  will-change: transform;
+  cursor: grab;
+}
+
+.gallery-viewer__toolbar {
+  position: absolute;
+  z-index: 1;
+  top: max(12px, env(safe-area-inset-top));
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 14px/1 sans-serif;
+}
+
+.gallery-viewer__toolbar button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.8);
+  color: inherit;
+  font: 24px/1 sans-serif;
+  cursor: pointer;
+}
+
+.gallery-viewer__toolbar span {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-viewer__toolbar .gallery-viewer__close {
+  margin-left: 8px;
+  font-size: 27px;
+}
+
+.gallery-viewer__hint {
+  position: absolute;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  color: rgba(255, 255, 255, 0.68);
+  font: 12px/1.4 sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
 @keyframes flex-carousel-title {
   from {
     opacity: 0;
