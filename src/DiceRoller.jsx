@@ -103,20 +103,24 @@ export default function DiceRoller({ onBack }) {
         ctx.fillStyle = `rgb(${shade} ${shade} ${shade})`;
         ctx.fillRect(0, 0, width, height);
         if (image?.complete && image.naturalWidth) {
-          const edgeAB = Math.hypot(a.x - b.x, a.y - b.y);
           const edgeBC = Math.hypot(b.x - c.x, b.y - c.y);
-          const edgeCA = Math.hypot(c.x - a.x, c.y - a.y);
-          const perimeter = edgeAB + edgeBC + edgeCA;
-          const centerX = (a.x * edgeBC + b.x * edgeCA + c.x * edgeAB) / perimeter;
-          const centerY = (a.y * edgeBC + b.y * edgeCA + c.y * edgeAB) / perimeter;
           const area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
-          const radius = (2 * area) / perimeter;
-          const safeDiameter = radius * Math.SQRT2 * 0.84;
-          const imageScale = Math.min(safeDiameter / image.naturalWidth, safeDiameter / image.naturalHeight);
-          const imageWidth = image.naturalWidth * imageScale;
-          const imageHeight = image.naturalHeight * imageScale;
+          const faceHeight = (2 * area) / edgeBC;
+          const dirX = (c.x - b.x) / edgeBC, dirY = (c.y - b.y) / edgeBC;
+          let inX = -dirY, inY = dirX;
+          const baseX = (b.x + c.x) / 2, baseY = (b.y + c.y) / 2;
+          if ((a.x - baseX) * inX + (a.y - baseY) * inY < 0) { inX *= -1; inY *= -1; }
+          const inset = faceHeight * 0.035;
+          const margin = 0.9;
+          const aspect = image.naturalWidth / image.naturalHeight;
+          const imageHeight = margin * edgeBC * (1 - inset / faceHeight) / (aspect + margin * edgeBC / faceHeight);
+          const imageWidth = imageHeight * aspect;
           ctx.globalAlpha = 1;
-          ctx.drawImage(image, centerX - imageWidth / 2, centerY - imageHeight / 2, imageWidth, imageHeight);
+          ctx.save();
+          ctx.translate(baseX + inX * inset, baseY + inY * inset);
+          ctx.transform(dirX, dirY, inX, inY, 0, 0);
+          ctx.drawImage(image, -imageWidth / 2, 0, imageWidth, imageHeight);
+          ctx.restore();
         }
         ctx.restore();
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
