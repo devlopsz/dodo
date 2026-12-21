@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import FlexCarousel from './FlexCarousel.jsx';
+import DiceRoller from './DiceRoller.jsx';
 import musicUrl from '../assets/music/music.mp3?url';
 
 const musicPlayer = new Audio(musicUrl);
@@ -21,7 +22,7 @@ const OPTIONS = [
   { label: 'Algoritmo', angle: 0, rotation: 0, href: 'https://devlopsz.github.io/algoritmo/' },
   { label: 'Galeria', angle: 273.216, rotation: 86.784, href: '#/galeria' },
   { label: 'Dodo', angle: 193.772, rotation: 166.228, href: '#/intro' },
-  { label: '?????', angle: 104.349, rotation: 255.651, href: null },
+  { label: '?????', angle: 104.349, rotation: 255.651, href: '#/dado' },
 ];
 
 const HINTS = {
@@ -42,7 +43,7 @@ function normalize(value) {
 function readRoute() {
   const part = window.location.hash.replace(/^#\/?/, '').split('/')[0];
   if (!part || part === 'menu') return { page: 'menu' };
-  if (part === 'galeria' || part === 'intro' || part === 'jumpscare' || part === 'final') return { page: part };
+  if (part === 'galeria' || part === 'intro' || part === 'jumpscare' || part === 'final' || part === 'dado') return { page: part };
   if (part === 'fase-4-2') return { page: 'password' };
   const m = part.match(/^fase-(0|1|2|3|4|5|6)$/);
   return m ? { page: 'phase', phase: Number(m[1]) } : { page: 'menu' };
@@ -165,6 +166,8 @@ export default function App() {
     <button className="back" aria-label="Voltar ao menu" onClick={() => go('menu')}>×</button>
     <div className="gallery-carousel"><FlexCarousel items={PHOTOS} preset="liquid" intro="rise" cardHeight={0.5} gap={12} squeeze={0.2} focusOnClick captions fit="natural" radius={0} lensWidth={0.74} lensHeight={1.18} tilt={62} roundness={1} bend={0.34} reach={0.38} curl="twist" dispersion={0.45} liquid={0} followCursor={false} autoplay={false} interval={4} captureWheel /></div>
   </main>;
+
+  if (route.page === 'dado') return <DiceRoller onBack={() => go('menu')} />;
 
   if (route.page === 'intro') return <main className="screen intro-screen">
     <div className="intro-copy">oioi, esse aqui, é um jogo<br />dedicado somente a você<br />quero ver o que consegue<br />resolver... se conseguir<br />concluir até o fim, receberá<br />uma surpresa!<br /><br />aliás.........<br />você é a dom, certo?</div>
