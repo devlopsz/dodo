@@ -68,7 +68,6 @@ export default function DiceRoller({ onBack }) {
   const canvasRef = useRef(null);
   const orientation = useRef([1, 0, 0, 0]);
   const animation = useRef(null);
-  const [result, setResult] = useState(null);
   const [rolling, setRolling] = useState(false);
 
   useEffect(() => {
@@ -104,15 +103,20 @@ export default function DiceRoller({ onBack }) {
         ctx.fillStyle = `rgb(${shade} ${shade} ${shade})`;
         ctx.fillRect(0, 0, width, height);
         if (image?.complete && image.naturalWidth) {
-          const minX = Math.min(a.x, b.x, c.x), minY = Math.min(a.y, b.y, c.y);
-          const maxX = Math.max(a.x, b.x, c.x), maxY = Math.max(a.y, b.y, c.y);
-          const inset = 0.16;
+          const edgeAB = Math.hypot(a.x - b.x, a.y - b.y);
+          const edgeBC = Math.hypot(b.x - c.x, b.y - c.y);
+          const edgeCA = Math.hypot(c.x - a.x, c.y - a.y);
+          const perimeter = edgeAB + edgeBC + edgeCA;
+          const centerX = (a.x * edgeBC + b.x * edgeCA + c.x * edgeAB) / perimeter;
+          const centerY = (a.y * edgeBC + b.y * edgeCA + c.y * edgeAB) / perimeter;
+          const area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+          const radius = (2 * area) / perimeter;
+          const safeDiameter = radius * Math.SQRT2 * 0.84;
+          const imageScale = Math.min(safeDiameter / image.naturalWidth, safeDiameter / image.naturalHeight);
+          const imageWidth = image.naturalWidth * imageScale;
+          const imageHeight = image.naturalHeight * imageScale;
           ctx.globalAlpha = 1;
-          ctx.drawImage(image,
-            minX + (maxX - minX) * inset,
-            minY + (maxY - minY) * inset,
-            (maxX - minX) * (1 - inset * 2),
-            (maxY - minY) * (1 - inset * 2));
+          ctx.drawImage(image, centerX - imageWidth / 2, centerY - imageHeight / 2, imageWidth, imageHeight);
         }
         ctx.restore();
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
@@ -137,7 +141,7 @@ export default function DiceRoller({ onBack }) {
     const end = quatMul(quatAxis([0, 0, 1], Math.random() * Math.PI * 2), align);
     const start = orientation.current;
     const extraTurns = 4 + Math.floor(Math.random() * 3);
-    setResult(null); setRolling(true);
+    setRolling(true);
     const started = performance.now(), duration = 1850;
     const tick = (now) => {
       const progress = Math.min(1, (now - started) / duration);
@@ -148,7 +152,7 @@ export default function DiceRoller({ onBack }) {
       if (progress < 1) animation.current = requestAnimationFrame(tick);
       else {
         orientation.current = end;
-        setResult(face + 1); setRolling(false);
+        setRolling(false);
       }
     };
     animation.current = requestAnimationFrame(tick);
@@ -159,14 +163,13 @@ export default function DiceRoller({ onBack }) {
   return <main className="screen dice-screen">
     <button className="back dice-back" aria-label="Voltar ao menu" onClick={onBack}>×</button>
     <div className="dice-stage" aria-label="Dado de dez faces">
-      <canvas ref={canvasRef} role="img" aria-label={result ? `Dado parou na face ${result}` : 'Dado de dez faces pronto para rolar'} />
+      <canvas ref={canvasRef} role="img" aria-label="Dado de dez faces" />
     </div>
     <div className="dice-controls">
       <button className="dice-roll" disabled={rolling} onClick={roll}>
         <img src={scribble} alt="" />
         <span>{rolling ? 'rolando...' : 'rolar'}</span>
       </button>
-      <div className="dice-result" aria-live="polite">{result ? `face ${result}` : '\u00a0'}</div>
     </div>
   </main>;
 }

@@ -7,7 +7,6 @@
 .dice-roll img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transform: rotate(-4deg) scale(1.2, 1.14); pointer-events: none; }
 .dice-roll span { position: relative; z-index: 1; }
 .dice-roll:disabled { cursor: default; opacity: .75; }
-.dice-result { min-height: 1.5em; margin-top: 12px; font-size: clamp(14px, 2.4vh, 19px); }
 @media (orientation: landscape) {
   .dice-stage { inset: 7% 29% 7% 5%; }
   .dice-stage canvas { width: min(68vh, 55vw, 440px); height: min(68vh, 55vw, 440px); }
